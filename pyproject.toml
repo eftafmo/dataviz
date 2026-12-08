@@ -49,7 +49,10 @@ dev = [
 ]
 
 [tool.uv]
-exclude-newer = "14 days"
+exclude-newer = "7 days"
+# Temporary: Django 5.2.20 security release is newer than the cooldown.
+# Remove once it is older than 7 days (after 2026-12-09).
+exclude-newer-package = { django = "2026-12-03T00:00:00Z" }
 
 [tool.ruff.lint]
 select = [
