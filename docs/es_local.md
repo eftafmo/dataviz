@@ -13,7 +13,7 @@
     version: '2'
     services:
       elasticsearch:
-        image: elasticsearch:7.14.1
+        image: elasticsearch:7.17.28
         container_name: eeag_elasticsearch
         environment:
           - discovery.type=single-node
