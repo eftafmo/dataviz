@@ -33,6 +33,8 @@ LABEL maintainer="andrei.melis@eaudeweb.ro" \
       roles="front" \
       name="web"
 
+RUN apt update -y && apt upgrade -y
+
 RUN mkdir -p $APP_HOME \
  && mkdir -p /var/local/logs \
  && touch ~/.bashrc
