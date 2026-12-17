@@ -27,6 +27,26 @@ class TestApiPeriod(TestCase):
                     resp = self.client.get(url, {"period": period})
                     self.assertEqual(resp.status_code, 400)
 
+    def test_nuts_endpoints(self):
+        # 2004-2009 is a valid period, but has no NUTS data
+        nuts_urls = [
+            reverse(f"api:{name}", kwargs={"beneficiary": "RO"})
+            for name in [
+                "grants-beneficiary-detail",
+                "projects-beneficiary-detail",
+                "sdg-beneficiary-detail",
+            ]
+        ]
+        for url in nuts_urls:
+            for period, status in [
+                ("2004-2009", 400),
+                ("2009-2014", 200),
+                ("2014-2021", 200),
+            ]:
+                with self.subTest(url=url, period=period):
+                    resp = self.client.get(url, {"period": period})
+                    self.assertEqual(resp.status_code, status)
+
     def test_valid_periods(self):
         url = reverse("api:bilateral-initiatives")
         for period in FUNDING_PERIODS_DICT:

@@ -70,6 +70,17 @@ def get_period(request):
         raise BadRequest(f"Invalid period: {period!r}") from None
 
 
+def get_nuts_version(period):
+    """
+    Returns the NUTS version year used for `period`.
+    Raises BadRequest (HTTP 400) for periods without NUTS data (e.g. 2004-2009).
+    """
+    try:
+        return NUTS_VERSION_BY_PERIOD[period]
+    except KeyError:
+        raise BadRequest(f"No NUTS data for period: {period!r}") from None
+
+
 def test_sentry(request):
     raise Exception("Testing sentry...")
 
@@ -916,7 +927,7 @@ def sdg_beneficiary_detail(request, beneficiary):
     )
 
     nuts3s = tuple(
-        NUTS.objects.filter(nuts_versions__year=NUTS_VERSION_BY_PERIOD[period])
+        NUTS.objects.filter(nuts_versions__year=get_nuts_version(period))
         .filter(code__startswith=state_id, code__length=5)
         .exclude(code__endswith="Z")  # skip extra-regio
         .order_by("code")
@@ -1024,7 +1035,7 @@ def project_nuts(request, state_id, force_nuts3):
     # (we'll pretend the Zs are root)
 
     nuts3s = tuple(
-        NUTS.objects.filter(nuts_versions__year=NUTS_VERSION_BY_PERIOD[period])
+        NUTS.objects.filter(nuts_versions__year=get_nuts_version(period))
         .filter(code__startswith=state_id, code__length=5)
         .exclude(code__endswith="Z")  # skip extra-regio
         .order_by("code")
