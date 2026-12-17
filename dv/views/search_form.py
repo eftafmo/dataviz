@@ -48,7 +48,7 @@ class EeaFacetedSearchForm(FacetedSearchForm):
 class EeaAutoFacetedSearchForm(EeaFacetedSearchForm):
     def __init__(self, *args, **kwargs):
         data = dict(kwargs.get("data", kwargs.get("initial", {})))
-        self.auto_name = data.pop("auto_name")
+        self.auto_name = data.pop("auto_name", None)
         if self.auto_name:
             self.auto_name = self.auto_name[0]
         self.auto_value = data.pop("auto_value", "")

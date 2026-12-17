@@ -8,7 +8,7 @@ from datetime import datetime
 
 from django.conf import settings
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
@@ -532,6 +532,13 @@ class _TypeaheadFacetedSearchView(object):
     form_class = EeaAutoFacetedSearchForm
     template_name = None
     results_limit = 10
+
+    def get(self, request, *args, **kwargs):
+        # auto_name is sent by the select2 widget on the search page; direct hits
+        # (bots, stale links) may omit it or pass an arbitrary field name.
+        if request.GET.get("auto_name") not in self.facet_rules:
+            return HttpResponseBadRequest("Missing or invalid auto_name")
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, *args, **kwargs):
         # override so that it won't paginate queryset
